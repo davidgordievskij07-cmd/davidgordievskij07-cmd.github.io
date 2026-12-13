@@ -55,11 +55,19 @@
     <h2 class="section-title"><span class="star">✦</span> Огуречная ферма</h2>
     <div class="game-wrap">
       <canvas id="cucumberCanvas" width="160" height="160"></canvas>
-      <div class="game-progress"><div id="gameProgressBar"></div></div>
+      <div class="game-meter">
+        <span class="game-meter-label">Рост</span>
+        <div class="game-progress"><div id="gameProgressBar"></div></div>
+      </div>
+      <div class="game-meter">
+        <span class="game-meter-label">Вода</span>
+        <div class="game-progress"><div id="gameMoistureBar"></div></div>
+      </div>
       <p class="game-status" id="gameStatus">Посади огурец и полей его 💧</p>
       <div class="hero-btns">
         <button class="btn-trap" id="waterBtn" type="button">Полить 💧</button>
         <button class="btn-trap" id="resetBtn" type="button">Заново</button>
+        <button class="btn-trap" id="soundBtn" type="button">🔊</button>
       </div>
       <p class="game-count" id="gameCount"></p>
     </div>
@@ -72,14 +80,20 @@
   var canvas = document.getElementById("cucumberCanvas");
   var ctx = canvas.getContext("2d");
   var bar = document.getElementById("gameProgressBar");
+  var moistBar = document.getElementById("gameMoistureBar");
   var statusEl = document.getElementById("gameStatus");
   var countEl = document.getElementById("gameCount");
   var waterBtn = document.getElementById("waterBtn");
   var resetBtn = document.getElementById("resetBtn");
+  var soundBtn = document.getElementById("soundBtn");
   var S = 10;
 
   var growth = 0;
+  var moisture = 100;
   var harvested = 0;
+  var soundOn = true;
+  var audioCtx = null;
+  var flashTimer = null;
 
   function px(x, y, c) {
     ctx.fillStyle = c;
@@ -140,6 +154,7 @@
     var stage = Math.min(4, Math.floor(growth / 25));
     drawPlant(stage);
     bar.style.width = growth + "%";
+    moistBar.style.width = moisture + "%";
   }
 
   function updateStatus() {
@@ -149,6 +164,9 @@
     } else if (growth === 0) {
       statusEl.textContent = "Посади огурец и полей его 💧";
       waterBtn.textContent = "Полить 💧";
+    } else if (moisture <= 25) {
+      statusEl.textContent = "Огурец засыхает! Срочно полей 💧";
+      waterBtn.textContent = "Полить 💧";
     } else {
       statusEl.textContent = "Огурец растёт… (" + growth + "%)";
       waterBtn.textContent = "Полить 💧";
@@ -156,12 +174,64 @@
     countEl.textContent = harvested > 0 ? "Собрано огурцов: " + harvested : "";
   }
 
+  function flash(msg) {
+    statusEl.textContent = msg;
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(updateStatus, 2200);
+  }
+
+  function initAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+  }
+
+  function beep(freq, dur, type, vol) {
+    if (!soundOn) return;
+    initAudio();
+    if (!audioCtx) return;
+    var o = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    var t = audioCtx.currentTime;
+    g.gain.setValueAtTime(vol || 0.1, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t);
+    o.stop(t + dur);
+  }
+
+  function soundWater() { beep(340, 0.09, "sine", 0.12); beep(520, 0.09, "sine", 0.1); }
+  function soundHarvest() { beep(500, 0.1, "triangle", 0.12); setTimeout(function () { beep(760, 0.14, "triangle", 0.12); }, 90); }
+  function soundRain() { beep(620, 0.16, "sine", 0.08); beep(820, 0.18, "sine", 0.06); }
+  function soundBug() { beep(170, 0.2, "sawtooth", 0.08); }
+  function soundWilt() { beep(130, 0.35, "sawtooth", 0.1); }
+
   function water() {
     if (growth >= 100) {
       harvested++;
       growth = 0;
+      moisture = 100;
+      soundHarvest();
+      flash("Собрал огурец! 🥒 +1");
     } else {
       growth = Math.min(100, growth + 20 + Math.floor(Math.random() * 11));
+      moisture = Math.min(100, moisture + 30);
+      soundWater();
+      var r = Math.random();
+      if (r < 0.12) {
+        moisture = 100;
+        growth = Math.min(100, growth + 5);
+        soundRain();
+        flash("🌧 Пошёл дождь! Вода полная.");
+      } else if (r < 0.24) {
+        growth = Math.max(0, growth - 8);
+        soundBug();
+        flash("🐛 Вредители подъели огурец!");
+      }
     }
     render();
     updateStatus();
@@ -169,12 +239,32 @@
 
   function reset() {
     growth = 0;
+    moisture = 100;
     render();
     updateStatus();
   }
 
+  function tick() {
+    if (growth > 0) {
+      moisture = Math.max(0, moisture - 1);
+      if (moisture <= 0) {
+        growth = 0;
+        soundWilt();
+        flash("Огурец засох 😢 Полей, чтобы посадить заново");
+      }
+      render();
+      if (moisture > 0) updateStatus();
+    }
+  }
+
   waterBtn.addEventListener("click", water);
   resetBtn.addEventListener("click", reset);
+  soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "🔊" : "🔇";
+  });
+
+  setInterval(tick, 1000);
 
   render();
   updateStatus();
