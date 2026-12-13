@@ -41,7 +41,6 @@
     <div class="hero-btns">
       <a class="btn-trap" href="{{ url_for('logout') }}">Выйти</a>
     </div>
-    <p class="hero-tag">✦ Секрет раскрыт: ты в секретной зоне ✦</p>
   {% else %}
     <p class="hero-tag">Секретная зона. Чтобы войти, авторизуйся через Яндекс.</p>
     <div class="hero-btns">
@@ -49,6 +48,138 @@
     </div>
   {% endif %}
 </header>
+
+{% if user %}
+<section class="section game-section">
+  <div class="container">
+    <h2 class="section-title"><span class="star">✦</span> Огуречная ферма</h2>
+    <div class="game-wrap">
+      <canvas id="cucumberCanvas" width="160" height="160"></canvas>
+      <div class="game-progress"><div id="gameProgressBar"></div></div>
+      <p class="game-status" id="gameStatus">Посади огурец и полей его 💧</p>
+      <div class="hero-btns">
+        <button class="btn-trap" id="waterBtn" type="button">Полить 💧</button>
+        <button class="btn-trap" id="resetBtn" type="button">Заново</button>
+      </div>
+      <p class="game-count" id="gameCount"></p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<script>
+(function () {
+  var canvas = document.getElementById("cucumberCanvas");
+  var ctx = canvas.getContext("2d");
+  var bar = document.getElementById("gameProgressBar");
+  var statusEl = document.getElementById("gameStatus");
+  var countEl = document.getElementById("gameCount");
+  var waterBtn = document.getElementById("waterBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var S = 10;
+
+  var growth = 0;
+  var harvested = 0;
+
+  function px(x, y, c) {
+    ctx.fillStyle = c;
+    ctx.fillRect(x * S, y * S, S, S);
+  }
+
+  function rect(x, y, w, h, c) {
+    ctx.fillStyle = c;
+    ctx.fillRect(x * S, y * S, w * S, h * S);
+  }
+
+  function drawSoil() {
+    for (var y = 12; y < 16; y++) {
+      for (var x = 0; x < 16; x++) {
+        px(x, y, (x + y) % 2 === 0 ? "#6b4423" : "#543417");
+      }
+    }
+    rect(0, 12, 16, 1, "#7a5229");
+  }
+
+  function drawPlant(stage) {
+    if (stage === 0) {
+      rect(7, 12, 2, 2, "#3a2212");
+      return;
+    }
+    var topY = stage >= 3 ? 3 : (stage >= 2 ? 5 : 8);
+    rect(7, topY, 2, 12 - topY, "#3f9b0a");
+    px(7, topY, "#57c11a");
+    if (stage >= 1) {
+      rect(5, 9, 2, 1, "#2e7d05");
+      rect(9, 9, 2, 1, "#2e7d05");
+    }
+    if (stage >= 2) {
+      rect(4, 6, 2, 1, "#2e7d05");
+      rect(10, 6, 2, 1, "#2e7d05");
+      px(5, 7, "#4dbb12");
+      px(10, 7, "#4dbb12");
+    }
+    if (stage >= 3) {
+      rect(6, 2, 4, 3, "#f7d000");
+      rect(7, 3, 2, 1, "#e88700");
+      px(5, 3, "#f7d000");
+      px(10, 3, "#f7d000");
+    }
+    if (stage === 4) {
+      rect(6, 1, 4, 8, "#3d8b37");
+      px(7, 1, "#57c11a");
+      px(8, 3, "#2e6b2a");
+      px(8, 6, "#2e6b2a");
+      rect(5, 0, 2, 1, "#2e7d05");
+      rect(9, 0, 2, 1, "#2e7d05");
+    }
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, 160, 160);
+    drawSoil();
+    var stage = Math.min(4, Math.floor(growth / 25));
+    drawPlant(stage);
+    bar.style.width = growth + "%";
+  }
+
+  function updateStatus() {
+    if (growth >= 100) {
+      statusEl.textContent = "Огурец вырос! Собирай 🥒";
+      waterBtn.textContent = "Собрать 🥒";
+    } else if (growth === 0) {
+      statusEl.textContent = "Посади огурец и полей его 💧";
+      waterBtn.textContent = "Полить 💧";
+    } else {
+      statusEl.textContent = "Огурец растёт… (" + growth + "%)";
+      waterBtn.textContent = "Полить 💧";
+    }
+    countEl.textContent = harvested > 0 ? "Собрано огурцов: " + harvested : "";
+  }
+
+  function water() {
+    if (growth >= 100) {
+      harvested++;
+      growth = 0;
+    } else {
+      growth = Math.min(100, growth + 20 + Math.floor(Math.random() * 11));
+    }
+    render();
+    updateStatus();
+  }
+
+  function reset() {
+    growth = 0;
+    render();
+    updateStatus();
+  }
+
+  waterBtn.addEventListener("click", water);
+  resetBtn.addEventListener("click", reset);
+
+  render();
+  updateStatus();
+})();
+</script>
 
 </body>
 </html>

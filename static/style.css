@@ -710,6 +710,56 @@ section {
   transform: translateY(0);
 }
 
+.game-section {
+  text-align: center;
+}
+
+.game-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+#cucumberCanvas {
+  image-rendering: pixelated;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  width: 200px;
+  height: 200px;
+}
+
+.game-progress {
+  width: 220px;
+  height: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+#gameProgressBar {
+  height: 100%;
+  width: 0%;
+  background: #3f9b0a;
+  transition: width .3s ease;
+}
+
+.game-status {
+  color: var(--muted);
+  margin: 0;
+}
+
+.game-count {
+  color: var(--accent);
+  font-family: "Oswald", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: .9rem;
+  margin: 0;
+}
+
 @media (max-width: 768px) {
   .section {
     padding: 70px 0;
