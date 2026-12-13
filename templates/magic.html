@@ -75,6 +75,8 @@
 </section>
 {% endif %}
 
+<div id="scareOverlay">👹</div>
+
 <script>
 (function () {
   var canvas = document.getElementById("cucumberCanvas");
@@ -86,6 +88,7 @@
   var waterBtn = document.getElementById("waterBtn");
   var resetBtn = document.getElementById("resetBtn");
   var soundBtn = document.getElementById("soundBtn");
+  var scareOverlay = document.getElementById("scareOverlay");
   var S = 10;
 
   var growth = 0;
@@ -210,13 +213,44 @@
   function soundBug() { beep(170, 0.2, "sawtooth", 0.08); }
   function soundWilt() { beep(130, 0.35, "sawtooth", 0.1); }
 
+  function soundScream() {
+    if (!soundOn) return;
+    initAudio();
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var dur = 1.4;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(1.2, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(audioCtx.destination);
+    function add(type, f0, f1) {
+      var o = audioCtx.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      o.connect(g);
+      o.start(t);
+      o.stop(t + dur);
+    }
+    add("sawtooth", 700, 180);
+    add("sawtooth", 1050, 140);
+    add("square", 480, 120);
+  }
+
   function water() {
     if (growth >= 100) {
       harvested++;
       growth = 0;
       moisture = 100;
-      soundHarvest();
-      flash("Собрал огурец! 🥒 +1");
+      if (harvested === 20) {
+        soundScream();
+        scareOverlay.classList.add("on");
+        setTimeout(function () { scareOverlay.classList.remove("on"); }, 650);
+        flash("💀 СКРИМЕР!");
+      } else {
+        soundHarvest();
+        flash("Собрал огурец! 🥒 +1");
+      }
     } else {
       growth = Math.min(100, growth + 20 + Math.floor(Math.random() * 11));
       moisture = Math.min(100, moisture + 30);
