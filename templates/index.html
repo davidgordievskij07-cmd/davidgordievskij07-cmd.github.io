@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="onyx">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xbugulma — Гордиевский Давид</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&family=Pirata+One&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/cyborg/bootstrap.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top trap-nav">
+  <div class="container">
+    <a class="navbar-brand brand" href="#top">Xbugulma</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Меню">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item"><a class="nav-link" href="#about">Обо мне</a></li>
+        <li class="nav-item"><a class="nav-link" href="#path">Путь</a></li>
+        <li class="nav-item"><a class="nav-link" href="#skills">Навыки</a></li>
+        <li class="nav-item"><a class="nav-link" href="#projects">Проекты</a></li>
+        <li class="nav-item"><a class="nav-link" href="#run">Бег</a></li>
+        <li class="nav-item"><a class="nav-link" href="#fav">Любимое</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contacts">Контакты</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('magic') }}">Magic</a></li>
+        <li class="nav-item ms-lg-3">
+          <button id="themeToggle" class="theme-toggle" type="button" aria-label="Переключить тему">Onyx</button>
+        </li>
+        <li class="nav-item ms-lg-2">
+          <button id="roseToggle" class="theme-toggle" type="button" aria-label="Розовые очки">Розовые очки</button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<header id="top" class="hero">
+  <div class="hero-star">✦</div>
+  <div class="hero-photo">
+    <img src="{{ url_for('static', filename='assets/me.jpg') }}" alt="me" data-name="me" onerror="handleImgError(this)">
+  </div>
+  <div class="brand hero-logo">Xbugulma</div>
+  <h1 class="hero-name">Гордиевский Давид Дмитриевич</h1>
+  <p class="hero-tag">Студент ПИ, СПбГУ</p>
+  <div class="hero-btns">
+    <a class="btn-trap" href="https://github.com/davidgordievskij07-cmd" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn-trap js-telegram" href="https://t.me/Xbugulma" target="_blank" rel="noopener">Telegram</a>
+  </div>
+</header>
+
+<section id="about" class="section">
+  <div class="container">
+    <h2 class="section-title"><span class="star">✦</span> Обо мне</h2>
+    <p class="lead about-text" id="aboutText"></p>
+  </div>
+</section>
+
+<section id="path" class="section">
+  <div class="container">
+    <h2 class="section-title"><span class="star">✦</span> Мой путь</h2>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">3 класс, Scratch</div>
+          <p>Первые мини-игры и конкурсы. Тогда я понял, как здорово превращать идею в то, что работает.</p>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">7 класс, лагерь «Зубрёнок» (Беларусь)</div>
+          <p>На смене робототехники разбирался, как устроены роботы, и программировал модели из специального набора Lego на Scratch. Там же увлёкся 3D-моделированием и стал делать небольшие проекты для себя.</p>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">Сейчас, СПбГУ</div>
+          <p>Изучил C и Kotlin, написал Android-приложение. Осваиваю SQL, Python и математическую статистику, чтобы попробовать себя в роли продуктового аналитика.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills" class="section">
+  <div class="container">
+    <h2 class="section-title"><span class="star">✦</span> Навыки и интересы</h2>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <h3>Знаю</h3>
+        <p>C, Kotlin</p>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Изучаю</h3>
+        <p>SQL, Python, матстатистику</p>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Интересы</h3>
+        <p>программирование, современные технологии, актуальные вакансии</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="section">
+  <div class="container">
+    <h2 class="section-title"><span class="star">✦</span> Проекты</h2>
+    <div class="projects-grid" id="projectsGrid"></div>
+  </div>
+</section>
+
+<section id="run" class="section">
+  <div class="container">
+    <h2 class="section-title"><span class="star">✦</span> Бег</h2>
+    <div class="run-wrap">
+      <div class="img-media run-photo reveal">
+        <img src="{{ url_for('static', filename='assets/run.jpg') }}" alt="run" data-name="run" onerror="handleImgError(this)">
+      </div>
+      <p class="run-text reveal">Увлекался любительским бегом: за плечами два марафона и немало полумарафонов. Длинная дистанция учит терпению и умению доходить до финиша.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fav" class="section">
+  <div class="container">
+    <h2 class="section-title"><span class="star">✦</span> Любимое</h2>
+    <div class="fav-btns">
+      <button class="btn-trap" type="button" data-fav="films">Фильмы</button>
+      <button class="btn-trap" type="button" data-fav="books">Книги</button>
+      <button class="btn-trap" type="button" data-fav="music">Музыка</button>
+    </div>
+  </div>
+</section>
+
+<footer id="contacts" class="section">
+  <div class="container">
+    <h2 class="section-title"><span class="star">✦</span> Контакты</h2>
+    <div class="hero-btns">
+      <a class="btn-trap js-telegram" href="https://t.me/Xbugulma" target="_blank" rel="noopener">Telegram</a>
+      <a class="btn-trap" href="https://github.com/davidgordievskij07-cmd" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="favModal" hidden>
+  <div class="modal-dialog" role="dialog" aria-modal="true">
+    <button class="modal-close" type="button" aria-label="Закрыть">×</button>
+    <h3 class="modal-title"></h3>
+    <div class="modal-grid"></div>
+  </div>
+</div>
+
+<button id="markranBtn" class="markran-btn" type="button" aria-label="Markran">✦</button>
+
+<div class="markran-overlay" id="markranOverlay" hidden>
+  <img src="{{ url_for('static', filename='assets/markran.jpg') }}" alt="markran" class="markran-img">
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
