@@ -73,6 +73,12 @@
     </div>
   </div>
 </section>
+
+<section class="section snow-section">
+  <div class="container">
+    <button id="snowBtn" class="snow-btn" type="button">❄ Снег</button>
+  </div>
+</section>
 {% endif %}
 
 <div id="scareOverlay">👹</div>
@@ -302,6 +308,69 @@
 
   render();
   updateStatus();
+})();
+</script>
+
+<script>
+(function () {
+  var snowBtn = document.getElementById("snowBtn");
+  var snowOn = false;
+  var snowClicks = 0;
+  var audio = new Audio("{{ url_for('static', filename='assets/snow.mp3') }}");
+  audio.loop = true;
+
+  var container = document.createElement("div");
+  container.className = "snow-container";
+  document.body.appendChild(container);
+
+  function makeSnow() {
+    container.innerHTML = "";
+    for (var i = 0; i < 50; i++) {
+      var s = document.createElement("span");
+      s.className = "snowflake";
+      s.textContent = "\u2744";
+      s.style.left = (Math.random() * 100) + "%";
+      s.style.fontSize = (0.5 + Math.random() * 1.5) + "rem";
+      s.style.animationDuration = (6 + Math.random() * 9) + "s";
+      s.style.animationDelay = (Math.random() * 9) + "s";
+      s.style.opacity = (0.35 + Math.random() * 0.5);
+      s.style.setProperty("--drift", (Math.random() * 100 - 50) + "px");
+      container.appendChild(s);
+    }
+  }
+
+  function stopSnow() {
+    container.innerHTML = "";
+    audio.pause();
+    audio.currentTime = 0;
+    snowOn = false;
+    snowClicks = 0;
+    snowBtn.classList.remove("on");
+  }
+
+  function toggleSnow() {
+    if (snowOn) {
+      stopSnow();
+    } else {
+      snowOn = true;
+      makeSnow();
+      audio.play().catch(function () {});
+      snowBtn.classList.add("on");
+    }
+  }
+
+  snowBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    toggleSnow();
+  });
+
+  document.addEventListener("click", function () {
+    if (!snowOn) return;
+    snowClicks++;
+    if (snowClicks >= 5) {
+      stopSnow();
+    }
+  });
 })();
 </script>
 

@@ -810,6 +810,67 @@ section {
   50% { background: #000; }
 }
 
+.snow-section {
+  text-align: center;
+  padding-top: 0;
+}
+
+.snow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-family: "Oswald", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: .75rem;
+  padding: .55rem 1.6rem;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+
+.snow-btn:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.snow-btn.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.snow-container {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snowflake {
+  --drift: 40px;
+  position: absolute;
+  top: -8vh;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, .5);
+  animation: snowFall linear infinite;
+  will-change: transform;
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--drift), 115vh, 0) rotate(360deg);
+  }
+}
+
 @media (max-width: 768px) {
   .section {
     padding: 70px 0;
