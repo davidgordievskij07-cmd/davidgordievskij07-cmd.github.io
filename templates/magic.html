@@ -88,7 +88,7 @@
   var soundBtn = document.getElementById("soundBtn");
   var scareOverlay = document.getElementById("scareOverlay");
 
-  var W = 640, H = 320, SKY_H = 160;
+  var W = 640, H = 320, SKY_H = 230;
   var soundOn = true;
   var audioCtx = null;
   var flashTimer = null;
@@ -275,20 +275,8 @@
     for (var i = 0; i < plants.length; i++) {
       var p = plants[i];
       if (p.growth < 100) {
-        p.growth = Math.min(100, p.growth + 4 * dt);
+        p.growth = Math.min(100, p.growth + 5 * dt);
         if (rain.active) p.growth = Math.min(100, p.growth + 14 * dt);
-        if (p.growth >= 100) {
-          harvested++;
-          p.growth = 0;
-          if (harvested === 20) {
-            soundScream();
-            scareOverlay.classList.add("on");
-            setTimeout(function () { scareOverlay.classList.remove("on"); }, 650);
-            flash("💀 СКРИМЕР!");
-          } else {
-            soundHarvest();
-          }
-        }
       }
     }
 
@@ -317,7 +305,7 @@
     if (catTimer <= 0) {
       catTimer = 10;
       var dir = Math.random() < 0.5 ? 1 : -1;
-      caterpillars.push({ x: dir === 1 ? -30 : W + 30, y: SKY_H + 50, dir: dir, eaten: false });
+      caterpillars.push({ x: dir === 1 ? -30 : W + 30, y: SKY_H + 6, dir: dir, eaten: false });
     }
     for (var c = caterpillars.length - 1; c >= 0; c--) {
       var cat = caterpillars[c];
@@ -365,9 +353,9 @@
       var dir = Math.random() < 0.5 ? 1 : -1;
       ducks.push({
         x: dir === 1 ? -20 : W + 20,
-        baseY: 45 + Math.random() * 75,
-        y: 45 + Math.random() * 75,
-        size: 24 + Math.random() * 32,
+        baseY: 25 + Math.random() * (SKY_H - 90),
+        y: 25 + Math.random() * (SKY_H - 90),
+        size: 16 + Math.random() * 16,
         vx: dir * (60 + Math.random() * 70),
         vy: 0,
         rot: 0,
@@ -391,7 +379,7 @@
       var d = ducks[i];
       if (d.state !== "fly") continue;
       hasFlying = true;
-      var r = Math.max(15, d.size * 0.5);
+      var r = Math.max(12, d.size * 0.5);
       if (Math.abs(mx - d.x) < r && Math.abs(my - d.y) < r) {
         d.state = "fall";
         d.vy = -40;
@@ -401,8 +389,35 @@
         break;
       }
     }
-    if (hasFlying) soundShot();
+    if (hasFlying) {
+      soundShot();
+    } else {
+      for (var j = 0; j < plants.length; j++) {
+        var p = plants[j];
+        if (p.growth >= 100) {
+          if (Math.abs(mx - p.x) < 20 && Math.abs(my - (SKY_H - 50)) < 32) {
+            harvestPlant(j);
+            break;
+          }
+        }
+      }
+    }
   });
+
+  function harvestPlant(i) {
+    var p = plants[i];
+    harvested++;
+    p.growth = 0;
+    if (harvested === 20) {
+      soundScream();
+      scareOverlay.classList.add("on");
+      setTimeout(function () { scareOverlay.classList.remove("on"); }, 650);
+      flash("💀 СКРИМЕР!");
+    } else {
+      soundHarvest();
+      flash("Собрал огурец! 🥒");
+    }
+  }
 
   function water() {
     for (var i = 0; i < plants.length; i++) {
