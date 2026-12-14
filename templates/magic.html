@@ -58,6 +58,7 @@
       <p class="game-status" id="gameStatus">Поливай огурцы, охотись на уток, берегись гусениц!</p>
       <div class="hero-btns">
         <button class="btn-trap" id="waterBtn" type="button">Полить 💧</button>
+        <button class="btn-trap" id="harvestAllBtn" type="button">Собрать всё 🥒</button>
         <button class="btn-trap" id="huntBtn" type="button">Охота 🦆</button>
         <button class="btn-trap" id="resetBtn" type="button">Заново</button>
         <button class="btn-trap" id="soundBtn" type="button">🔊</button>
@@ -83,6 +84,7 @@
   var statusEl = document.getElementById("gameStatus");
   var countEl = document.getElementById("gameCount");
   var waterBtn = document.getElementById("waterBtn");
+  var harvestAllBtn = document.getElementById("harvestAllBtn");
   var huntBtn = document.getElementById("huntBtn");
   var resetBtn = document.getElementById("resetBtn");
   var soundBtn = document.getElementById("soundBtn");
@@ -97,8 +99,8 @@
   var plants = [];
   var caterpillars = [];
   var ducks = [];
-  var rain = { active: false, timeLeft: 0, nextIn: 20, drops: [] };
-  var catTimer = 10;
+  var rain = { active: false, timeLeft: 0, nextIn: 60, drops: [] };
+  var catTimer = 30;
   var lastTime = 0;
 
   var plantXs = [100, 188, 276, 364, 452, 540];
@@ -243,10 +245,26 @@
     ctx.translate(d.x, d.y);
     ctx.rotate(d.rot);
     if (d.dir < 0) ctx.scale(-1, 1);
-    ctx.font = d.size + "px serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("\uD83E\uDD86", 0, 0);
+    var s = d.size;
+    ctx.fillStyle = "#9c6b3c";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, s * 0.5, s * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#2e6b2a";
+    ctx.beginPath();
+    ctx.arc(s * 0.38, -s * 0.22, s * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f0a020";
+    ctx.beginPath();
+    ctx.moveTo(s * 0.5, -s * 0.28);
+    ctx.lineTo(s * 0.85, -s * 0.22);
+    ctx.lineTo(s * 0.5, -s * 0.14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#7a4f2a";
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.05, 0, s * 0.28, s * 0.16, -0.35, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
@@ -296,7 +314,7 @@
       }
       if (rain.timeLeft <= 0) {
         rain.active = false;
-        rain.nextIn = 20;
+        rain.nextIn = 60;
         rain.drops = [];
       }
     }
@@ -419,6 +437,33 @@
     }
   }
 
+  function harvestAll() {
+    var before = harvested;
+    var count = 0;
+    for (var i = 0; i < plants.length; i++) {
+      if (plants[i].growth >= 100) {
+        harvested++;
+        plants[i].growth = 0;
+        count++;
+      }
+    }
+    if (count === 0) {
+      flash("Нет спелых огурцов 🌱");
+      return;
+    }
+    if (before < 20 && harvested >= 20) {
+      soundScream();
+      scareOverlay.classList.add("on");
+      setTimeout(function () { scareOverlay.classList.remove("on"); }, 650);
+      flash("💀 СКРИМЕР!");
+    } else {
+      soundHarvest();
+      flash("Собрал огурцов: " + count + " 🥒");
+    }
+    render();
+    updateStatus();
+  }
+
   function water() {
     for (var i = 0; i < plants.length; i++) {
       plants[i].growth = Math.min(100, plants[i].growth + 30);
@@ -434,14 +479,15 @@
     ducks = [];
     caterpillars = [];
     rain.active = false;
-    rain.nextIn = 20;
+    rain.nextIn = 60;
     rain.drops = [];
-    catTimer = 10;
+    catTimer = 30;
     render();
     updateStatus();
   }
 
   waterBtn.addEventListener("click", water);
+  harvestAllBtn.addEventListener("click", harvestAll);
   huntBtn.addEventListener("click", startHunt);
   resetBtn.addEventListener("click", reset);
   soundBtn.addEventListener("click", function () {
