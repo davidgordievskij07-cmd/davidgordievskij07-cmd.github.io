@@ -54,18 +54,11 @@
   <div class="container">
     <h2 class="section-title"><span class="star">✦</span> Огуречная ферма</h2>
     <div class="game-wrap">
-      <canvas id="cucumberCanvas" width="160" height="160"></canvas>
-      <div class="game-meter">
-        <span class="game-meter-label">Рост</span>
-        <div class="game-progress"><div id="gameProgressBar"></div></div>
-      </div>
-      <div class="game-meter">
-        <span class="game-meter-label">Вода</span>
-        <div class="game-progress"><div id="gameMoistureBar"></div></div>
-      </div>
-      <p class="game-status" id="gameStatus">Посади огурец и полей его 💧</p>
+      <canvas id="farmCanvas" width="640" height="320"></canvas>
+      <p class="game-status" id="gameStatus">Поливай огурцы, охотись на уток, берегись гусениц!</p>
       <div class="hero-btns">
         <button class="btn-trap" id="waterBtn" type="button">Полить 💧</button>
+        <button class="btn-trap" id="huntBtn" type="button">Охота 🦆</button>
         <button class="btn-trap" id="resetBtn" type="button">Заново</button>
         <button class="btn-trap" id="soundBtn" type="button">🔊</button>
       </div>
@@ -85,108 +78,33 @@
 
 <script>
 (function () {
-  var canvas = document.getElementById("cucumberCanvas");
+  var canvas = document.getElementById("farmCanvas");
   var ctx = canvas.getContext("2d");
-  var bar = document.getElementById("gameProgressBar");
-  var moistBar = document.getElementById("gameMoistureBar");
   var statusEl = document.getElementById("gameStatus");
   var countEl = document.getElementById("gameCount");
   var waterBtn = document.getElementById("waterBtn");
+  var huntBtn = document.getElementById("huntBtn");
   var resetBtn = document.getElementById("resetBtn");
   var soundBtn = document.getElementById("soundBtn");
   var scareOverlay = document.getElementById("scareOverlay");
-  var S = 10;
 
-  var growth = 0;
-  var moisture = 100;
-  var harvested = 0;
+  var W = 640, H = 320, SKY_H = 160;
   var soundOn = true;
   var audioCtx = null;
   var flashTimer = null;
 
-  function px(x, y, c) {
-    ctx.fillStyle = c;
-    ctx.fillRect(x * S, y * S, S, S);
-  }
+  var harvested = 0;
+  var plants = [];
+  var caterpillars = [];
+  var ducks = [];
+  var rain = { active: false, timeLeft: 0, nextIn: 20, drops: [] };
+  var catTimer = 10;
+  var lastTime = 0;
 
-  function rect(x, y, w, h, c) {
-    ctx.fillStyle = c;
-    ctx.fillRect(x * S, y * S, w * S, h * S);
-  }
+  var plantXs = [100, 188, 276, 364, 452, 540];
 
-  function drawSoil() {
-    for (var y = 12; y < 16; y++) {
-      for (var x = 0; x < 16; x++) {
-        px(x, y, (x + y) % 2 === 0 ? "#6b4423" : "#543417");
-      }
-    }
-    rect(0, 12, 16, 1, "#7a5229");
-  }
-
-  function drawPlant(stage) {
-    if (stage === 0) {
-      rect(7, 12, 2, 2, "#3a2212");
-      return;
-    }
-    var topY = stage >= 3 ? 3 : (stage >= 2 ? 5 : 8);
-    rect(7, topY, 2, 12 - topY, "#3f9b0a");
-    px(7, topY, "#57c11a");
-    if (stage >= 1) {
-      rect(5, 9, 2, 1, "#2e7d05");
-      rect(9, 9, 2, 1, "#2e7d05");
-    }
-    if (stage >= 2) {
-      rect(4, 6, 2, 1, "#2e7d05");
-      rect(10, 6, 2, 1, "#2e7d05");
-      px(5, 7, "#4dbb12");
-      px(10, 7, "#4dbb12");
-    }
-    if (stage >= 3) {
-      rect(6, 2, 4, 3, "#f7d000");
-      rect(7, 3, 2, 1, "#e88700");
-      px(5, 3, "#f7d000");
-      px(10, 3, "#f7d000");
-    }
-    if (stage === 4) {
-      rect(6, 1, 4, 8, "#3d8b37");
-      px(7, 1, "#57c11a");
-      px(8, 3, "#2e6b2a");
-      px(8, 6, "#2e6b2a");
-      rect(5, 0, 2, 1, "#2e7d05");
-      rect(9, 0, 2, 1, "#2e7d05");
-    }
-  }
-
-  function render() {
-    ctx.clearRect(0, 0, 160, 160);
-    drawSoil();
-    var stage = Math.min(4, Math.floor(growth / 25));
-    drawPlant(stage);
-    bar.style.width = growth + "%";
-    moistBar.style.width = moisture + "%";
-  }
-
-  function updateStatus() {
-    if (growth >= 100) {
-      statusEl.textContent = "Огурец вырос! Собирай 🥒";
-      waterBtn.textContent = "Собрать 🥒";
-    } else if (growth === 0) {
-      statusEl.textContent = "Посади огурец и полей его 💧";
-      waterBtn.textContent = "Полить 💧";
-    } else if (moisture <= 25) {
-      statusEl.textContent = "Огурец засыхает! Срочно полей 💧";
-      waterBtn.textContent = "Полить 💧";
-    } else {
-      statusEl.textContent = "Огурец растёт… (" + growth + "%)";
-      waterBtn.textContent = "Полить 💧";
-    }
-    countEl.textContent = harvested > 0 ? "Собрано огурцов: " + harvested : "";
-  }
-
-  function flash(msg) {
-    statusEl.textContent = msg;
-    if (flashTimer) clearTimeout(flashTimer);
-    flashTimer = setTimeout(updateStatus, 2200);
+  function initPlants() {
+    plants = plantXs.map(function (x) { return { x: x, growth: 0 }; });
   }
 
   function initAudio() {
@@ -215,9 +133,10 @@
 
   function soundWater() { beep(340, 0.09, "sine", 0.12); beep(520, 0.09, "sine", 0.1); }
   function soundHarvest() { beep(500, 0.1, "triangle", 0.12); setTimeout(function () { beep(760, 0.14, "triangle", 0.12); }, 90); }
-  function soundRain() { beep(620, 0.16, "sine", 0.08); beep(820, 0.18, "sine", 0.06); }
+  function soundRain() { beep(620, 0.16, "sine", 0.07); }
   function soundBug() { beep(170, 0.2, "sawtooth", 0.08); }
-  function soundWilt() { beep(130, 0.35, "sawtooth", 0.1); }
+  function soundShot() { beep(900, 0.06, "square", 0.1); }
+  function soundQuack() { beep(300, 0.12, "sawtooth", 0.14); }
 
   function soundScream() {
     if (!soundOn) return;
@@ -243,71 +162,290 @@
     add("square", 480, 120);
   }
 
-  function water() {
-    if (growth >= 100) {
-      harvested++;
-      growth = 0;
-      moisture = 100;
-      if (harvested === 20) {
-        soundScream();
-        scareOverlay.classList.add("on");
-        setTimeout(function () { scareOverlay.classList.remove("on"); }, 650);
-        flash("💀 СКРИМЕР!");
-      } else {
-        soundHarvest();
-        flash("Собрал огурец! 🥒 +1");
-      }
-    } else {
-      growth = Math.min(100, growth + 20 + Math.floor(Math.random() * 11));
-      moisture = Math.min(100, moisture + 30);
-      soundWater();
-      var r = Math.random();
-      if (r < 0.12) {
-        moisture = 100;
-        growth = Math.min(100, growth + 5);
-        soundRain();
-        flash("🌧 Пошёл дождь! Вода полная.");
-      } else if (r < 0.24) {
-        growth = Math.max(0, growth - 8);
-        soundBug();
-        flash("🐛 Вредители подъели огурец!");
+  function drawSky() {
+    var g = ctx.createLinearGradient(0, 0, 0, SKY_H);
+    g.addColorStop(0, "#3a7bd5");
+    g.addColorStop(1, "#a6d8ff");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, SKY_H);
+  }
+
+  function drawGround() {
+    ctx.fillStyle = "#6b4423";
+    ctx.fillRect(0, SKY_H, W, H - SKY_H);
+    ctx.fillStyle = "#543417";
+    for (var i = 0; i < W; i += 40) {
+      for (var j = SKY_H + 16; j < H; j += 28) {
+        ctx.fillRect((i + ((j / 28) % 2) * 20) % W, j, 18, 14);
       }
     }
+    ctx.fillStyle = "#7a5229";
+    ctx.fillRect(0, SKY_H, W, 6);
+  }
+
+  function drawPlant(p) {
+    var stage = Math.min(4, Math.floor(p.growth / 25));
+    var x = p.x, baseY = SKY_H;
+    ctx.save();
+    ctx.translate(x, baseY);
+    if (stage === 0) {
+      ctx.fillStyle = "#3a2212";
+      ctx.fillRect(-5, -8, 10, 8);
+    } else {
+      var h = stage >= 3 ? 40 : (stage >= 2 ? 30 : 18);
+      ctx.fillStyle = "#3f9b0a";
+      ctx.fillRect(-3, -h, 6, h);
+      ctx.fillStyle = "#2e7d05";
+      if (stage >= 1) { ctx.fillRect(-16, -18, 11, 5); ctx.fillRect(5, -18, 11, 5); }
+      if (stage >= 2) { ctx.fillRect(-22, -28, 11, 5); ctx.fillRect(11, -28, 11, 5); }
+      if (stage >= 3) {
+        ctx.fillStyle = "#f7d000";
+        ctx.fillRect(-9, -h - 9, 18, 9);
+        ctx.fillStyle = "#e88700";
+        ctx.fillRect(-5, -h - 5, 10, 5);
+      }
+      if (stage === 4) {
+        ctx.fillStyle = "#3d8b37";
+        ctx.fillRect(-8, -h - 22, 16, 24);
+        ctx.fillStyle = "#2e6b2a";
+        ctx.fillRect(-8, -h - 18, 16, 4);
+        ctx.fillRect(-8, -h - 8, 16, 4);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawRain() {
+    ctx.fillStyle = "rgba(150, 200, 255, .8)";
+    for (var i = 0; i < rain.drops.length; i++) {
+      var d = rain.drops[i];
+      ctx.fillRect(d.x, d.y, 2, 9);
+    }
+  }
+
+  function drawCaterpillar(c) {
+    ctx.fillStyle = "#57c11a";
+    for (var i = 0; i < 6; i++) {
+      var cx = c.x - i * 11 * c.dir;
+      var cy = c.y - Math.sin((c.x - i * 11) * 0.05) * 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#2e7d05";
+    ctx.beginPath();
+    ctx.arc(c.x - 5 * 11 * c.dir, c.y - 3, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawDuck(d) {
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    ctx.rotate(d.rot);
+    if (d.dir < 0) ctx.scale(-1, 1);
+    ctx.font = d.size + "px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("\uD83E\uDD86", 0, 0);
+    ctx.restore();
+  }
+
+  function render() {
+    drawSky();
+    drawGround();
+    for (var i = 0; i < plants.length; i++) drawPlant(plants[i]);
+    if (rain.active) drawRain();
+    for (var j = 0; j < caterpillars.length; j++) drawCaterpillar(caterpillars[j]);
+    for (var k = 0; k < ducks.length; k++) drawDuck(ducks[k]);
+  }
+
+  function flash(msg) {
+    statusEl.textContent = msg;
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () {
+      statusEl.textContent = "Поливай огурцы, охотись на уток, берегись гусениц!";
+    }, 2500);
+  }
+
+  function updateStatus() {
+    countEl.textContent = "Собрано огурцов: " + harvested;
+  }
+
+  function update(dt) {
+    for (var i = 0; i < plants.length; i++) {
+      var p = plants[i];
+      if (p.growth < 100) {
+        p.growth = Math.min(100, p.growth + 4 * dt);
+        if (rain.active) p.growth = Math.min(100, p.growth + 14 * dt);
+        if (p.growth >= 100) {
+          harvested++;
+          p.growth = 0;
+          if (harvested === 20) {
+            soundScream();
+            scareOverlay.classList.add("on");
+            setTimeout(function () { scareOverlay.classList.remove("on"); }, 650);
+            flash("💀 СКРИМЕР!");
+          } else {
+            soundHarvest();
+          }
+        }
+      }
+    }
+
+    rain.nextIn -= dt;
+    if (!rain.active && rain.nextIn <= 0) {
+      rain.active = true;
+      rain.timeLeft = 4;
+      soundRain();
+      flash("🌧 Пошёл дождь! Огурцы растут сами.");
+    }
+    if (rain.active) {
+      rain.timeLeft -= dt;
+      if (Math.random() < 0.5) rain.drops.push({ x: Math.random() * W, y: 0 });
+      for (var r = rain.drops.length - 1; r >= 0; r--) {
+        rain.drops[r].y += 420 * dt;
+        if (rain.drops[r].y > H) rain.drops.splice(r, 1);
+      }
+      if (rain.timeLeft <= 0) {
+        rain.active = false;
+        rain.nextIn = 20;
+        rain.drops = [];
+      }
+    }
+
+    catTimer -= dt;
+    if (catTimer <= 0) {
+      catTimer = 10;
+      var dir = Math.random() < 0.5 ? 1 : -1;
+      caterpillars.push({ x: dir === 1 ? -30 : W + 30, y: SKY_H + 50, dir: dir, eaten: false });
+    }
+    for (var c = caterpillars.length - 1; c >= 0; c--) {
+      var cat = caterpillars[c];
+      cat.x += 70 * cat.dir * dt;
+      if ((cat.dir === 1 && cat.x > W + 40) || (cat.dir === -1 && cat.x < -40)) {
+        caterpillars.splice(c, 1);
+      } else if (!cat.eaten && cat.x > W * 0.5 - 8 && cat.x < W * 0.5 + 8) {
+        cat.eaten = true;
+        harvested = Math.max(0, harvested - 1);
+        soundBug();
+        flash("🐛 Гусеница съела огурец!");
+      }
+    }
+
+    for (var d = ducks.length - 1; d >= 0; d--) {
+      var duck = ducks[d];
+      duck.age += dt;
+      if (duck.state === "fly") {
+        duck.x += duck.vx * dt;
+        duck.y = duck.baseY + Math.sin(duck.age * 3) * 14;
+        if (duck.x < 22 || duck.x > W - 22) duck.vx = -duck.vx;
+        duck.dir = duck.vx > 0 ? 1 : -1;
+        if (duck.age > duck.lifetime) duck.state = "away";
+      } else if (duck.state === "away") {
+        duck.y -= 130 * dt;
+        duck.rot -= 0.05;
+        if (duck.y < -60) ducks.splice(d, 1);
+      } else if (duck.state === "fall") {
+        duck.vy += 700 * dt;
+        duck.x += duck.vx * dt;
+        duck.y += duck.vy * dt;
+        duck.rot += 5 * dt;
+        if (duck.y > H + 60) ducks.splice(d, 1);
+      }
+    }
+  }
+
+  function startHunt() {
+    for (var i = 0; i < ducks.length; i++) {
+      if (ducks[i].state === "fly" || ducks[i].state === "fall") return;
+    }
+    ducks = [];
+    var n = 3 + Math.floor(Math.random() * 5);
+    for (var k = 0; k < n; k++) {
+      var dir = Math.random() < 0.5 ? 1 : -1;
+      ducks.push({
+        x: dir === 1 ? -20 : W + 20,
+        baseY: 45 + Math.random() * 75,
+        y: 45 + Math.random() * 75,
+        size: 24 + Math.random() * 32,
+        vx: dir * (60 + Math.random() * 70),
+        vy: 0,
+        rot: 0,
+        dir: dir,
+        state: "fly",
+        age: 0,
+        lifetime: 8 + Math.random() * 5
+      });
+    }
+    flash("🦆 Утки полетели! Целься и стреляй!");
+  }
+
+  canvas.addEventListener("click", function (e) {
+    var rect = canvas.getBoundingClientRect();
+    var sx = W / rect.width;
+    var sy = H / rect.height;
+    var mx = (e.clientX - rect.left) * sx;
+    var my = (e.clientY - rect.top) * sy;
+    var hasFlying = false;
+    for (var i = ducks.length - 1; i >= 0; i--) {
+      var d = ducks[i];
+      if (d.state !== "fly") continue;
+      hasFlying = true;
+      var r = Math.max(15, d.size * 0.5);
+      if (Math.abs(mx - d.x) < r && Math.abs(my - d.y) < r) {
+        d.state = "fall";
+        d.vy = -40;
+        d.vx = d.dir * 55;
+        soundQuack();
+        flash("🦆 Попал!");
+        break;
+      }
+    }
+    if (hasFlying) soundShot();
+  });
+
+  function water() {
+    for (var i = 0; i < plants.length; i++) {
+      plants[i].growth = Math.min(100, plants[i].growth + 30);
+    }
+    soundWater();
     render();
     updateStatus();
   }
 
   function reset() {
-    growth = 0;
-    moisture = 100;
+    harvested = 0;
+    initPlants();
+    ducks = [];
+    caterpillars = [];
+    rain.active = false;
+    rain.nextIn = 20;
+    rain.drops = [];
+    catTimer = 10;
     render();
     updateStatus();
   }
 
-  function tick() {
-    if (growth > 0) {
-      moisture = Math.max(0, moisture - 1);
-      if (moisture <= 0) {
-        growth = 0;
-        soundWilt();
-        flash("Огурец засох 😢 Полей, чтобы посадить заново");
-      }
-      render();
-      if (moisture > 0) updateStatus();
-    }
-  }
-
   waterBtn.addEventListener("click", water);
+  huntBtn.addEventListener("click", startHunt);
   resetBtn.addEventListener("click", reset);
   soundBtn.addEventListener("click", function () {
     soundOn = !soundOn;
     soundBtn.textContent = soundOn ? "🔊" : "🔇";
   });
 
-  setInterval(tick, 1000);
+  function loop(t) {
+    if (!lastTime) lastTime = t;
+    var dt = Math.min(0.05, (t - lastTime) / 1000);
+    lastTime = t;
+    update(dt);
+    render();
+    updateStatus();
+    requestAnimationFrame(loop);
+  }
 
-  render();
-  updateStatus();
+  initPlants();
+  requestAnimationFrame(loop);
 })();
 </script>
 

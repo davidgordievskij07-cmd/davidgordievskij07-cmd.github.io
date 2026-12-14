@@ -760,13 +760,15 @@ section {
   gap: 0.7rem;
 }
 
-#cucumberCanvas {
+#farmCanvas {
   image-rendering: pixelated;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 4px;
-  width: 200px;
-  height: 200px;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  cursor: crosshair;
 }
 
 .game-meter {
