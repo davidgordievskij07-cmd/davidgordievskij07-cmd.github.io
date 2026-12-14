@@ -358,6 +358,7 @@ function setupScrollSpy() {
 function setupMarkran() {
   const btn = document.getElementById("markranBtn");
   const overlay = document.getElementById("markranOverlay");
+  const audio = document.getElementById("markranAudio");
 
   function open() {
     overlay.hidden = false;
@@ -365,11 +366,15 @@ function setupMarkran() {
       overlay.classList.add("open");
     });
     document.body.style.overflow = "hidden";
+    audio.currentTime = 0;
+    audio.play().catch(function () {});
   }
 
   function close() {
     overlay.classList.remove("open");
     document.body.style.overflow = "";
+    audio.pause();
+    audio.currentTime = 0;
     setTimeout(function () {
       overlay.hidden = true;
     }, 300);

@@ -687,16 +687,55 @@ section {
 }
 
 .markran-img {
+  position: relative;
+  z-index: 1;
   max-width: 88vw;
   max-height: 82vh;
   border-radius: 6px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
   transform: scale(.9);
-  transition: transform .3s ease;
+  transition: transform .3s ease, box-shadow .3s ease;
 }
 
 .markran-overlay.open .markran-img {
   transform: scale(1);
+  box-shadow: 0 0 50px rgba(255, 255, 255, .8), 0 0 130px rgba(255, 255, 255, .45);
+}
+
+.markran-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 130vmax;
+  height: 130vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .55) 0deg 7deg, transparent 7deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 18%, #000 55%);
+  mask-image: radial-gradient(circle, transparent 18%, #000 55%);
+  animation: raysSpin 22s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes raysSpin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.markran-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 440px;
+  height: 440px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .3) 45%, transparent 70%);
+  filter: blur(18px);
+  animation: haloPulse 1.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes haloPulse {
+  0%, 100% { opacity: .45; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: .95; transform: translate(-50%, -50%) scale(1.12); }
 }
 
 .reveal {

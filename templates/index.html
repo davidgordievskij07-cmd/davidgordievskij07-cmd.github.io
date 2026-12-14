@@ -161,8 +161,12 @@
 <button id="markranBtn" class="markran-btn" type="button" aria-label="Markran">✦</button>
 
 <div class="markran-overlay" id="markranOverlay" hidden>
+  <div class="markran-rays"></div>
+  <div class="markran-halo"></div>
   <img src="{{ url_for('static', filename='assets/markran.jpg') }}" alt="markran" class="markran-img">
 </div>
+
+<audio id="markranAudio" src="{{ url_for('static', filename='assets/markran.mp3') }}" loop preload="auto"></audio>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ url_for('static', filename='script.js') }}"></script>
