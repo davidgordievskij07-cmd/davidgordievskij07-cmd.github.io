@@ -299,19 +299,20 @@ function setupEscapeButtons() {
       const maxY = window.innerHeight - rect.height - pad;
       const x = pad + Math.random() * Math.max(0, maxX - pad);
       const y = pad + Math.random() * Math.max(0, maxY - pad);
-      btn.style.position = "relative";
+      btn.style.position = "fixed";
+      btn.style.left = x + "px";
+      btn.style.top = y + "px";
+      btn.style.transform = "";
       btn.style.zIndex = "3000";
-      btn.style.transform = "translate(" + (x - rect.left) + "px, " + (y - rect.top) + "px)";
 
       if (escapes >= MAX) {
         btn.classList.add("tamed");
         btn.textContent = "Ладно, поймал";
-        btn.style.transform = "translate(0, 0)";
-        setTimeout(function () {
-          btn.style.position = "";
-          btn.style.zIndex = "";
-          btn.style.transform = "";
-        }, 320);
+        btn.style.position = "";
+        btn.style.left = "";
+        btn.style.top = "";
+        btn.style.zIndex = "";
+        btn.style.transform = "";
       }
     }
 

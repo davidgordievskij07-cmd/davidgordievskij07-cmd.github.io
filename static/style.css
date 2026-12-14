@@ -633,8 +633,8 @@ section {
 }
 
 .btn-flee {
-  transition: transform .28s cubic-bezier(.2, .8, .2, 1);
-  will-change: transform;
+  transition: left .28s cubic-bezier(.2, .8, .2, 1), top .28s cubic-bezier(.2, .8, .2, 1);
+  will-change: left, top;
 }
 
 .markran-btn {
