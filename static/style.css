@@ -590,36 +590,29 @@ section {
   line-height: 1;
   padding: 0;
   cursor: pointer;
-  transition: color .15s ease, background .15s ease, border-color .15s ease, transform .1s ease;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 
 .modal-close:hover {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: var(--accent);
+  border-color: #b8b8b8;
+  color: #e0e0e0;
 }
 
-.modal-close:active {
-  transform: scale(.78) translateY(2px);
-  background: var(--accent);
-  color: var(--on-accent);
+.modal-close-icon {
+  display: block;
+  transition: transform .2s ease, color .2s ease;
 }
 
-.modal-close::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
+.modal-close.closing {
+  background: #cfcfcf;
+  border-color: #cfcfcf;
+  transform: scale(.82);
+  box-shadow: 0 0 20px 5px rgba(200, 200, 200, .5);
 }
 
-.modal-close:active::after {
-  animation: closeRipple .45s ease-out;
-}
-
-@keyframes closeRipple {
-  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); opacity: 1; }
-  100% { box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); opacity: 0; }
+.modal-close.closing .modal-close-icon {
+  color: #000;
+  transform: rotate(90deg);
 }
 
 .modal-title {
