@@ -247,7 +247,7 @@ function setupModal() {
       close.classList.remove("closing");
       closing = false;
       closeModal();
-    }, 200);
+    }, 300);
   });
   overlay.addEventListener("click", function (e) {
     if (e.target === overlay) {

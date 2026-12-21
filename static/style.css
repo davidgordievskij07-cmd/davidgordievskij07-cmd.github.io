@@ -590,7 +590,7 @@ section {
   line-height: 1;
   padding: 0;
   cursor: pointer;
-  transition: background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  transition: background .28s ease, border-color .28s ease, transform .28s ease, box-shadow .28s ease;
 }
 
 .modal-close:hover {
@@ -600,19 +600,19 @@ section {
 
 .modal-close-icon {
   display: block;
-  transition: transform .2s ease, color .2s ease;
+  transition: transform .28s ease, color .28s ease;
 }
 
 .modal-close.closing {
-  background: #cfcfcf;
-  border-color: #cfcfcf;
-  transform: scale(.82);
-  box-shadow: 0 0 20px 5px rgba(200, 200, 200, .5);
+  background: #ffffff;
+  border-color: #ffffff;
+  transform: scale(.7);
+  box-shadow: 0 0 30px 10px rgba(255, 255, 255, .7);
 }
 
 .modal-close.closing .modal-close-icon {
-  color: #000;
-  transform: rotate(90deg);
+  color: #000000;
+  transform: rotate(45deg);
 }
 
 .modal-title {
