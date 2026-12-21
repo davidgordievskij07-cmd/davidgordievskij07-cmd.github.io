@@ -560,10 +560,10 @@ section {
   border: 1px solid var(--border);
   border-radius: 4px;
   width: 100%;
-  max-width: 900px;
-  max-height: 88vh;
+  max-width: 1020px;
+  max-height: 95vh;
   overflow-y: auto;
-  padding: 2rem;
+  padding: 1.5rem;
   position: relative;
   transform: translateY(18px) scale(.98);
   transition: transform .3s ease;
