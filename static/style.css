@@ -575,19 +575,32 @@ section {
 
 .modal-close {
   position: absolute;
-  top: .9rem;
-  right: 1rem;
-  background: transparent;
-  border: none;
+  top: .8rem;
+  right: .8rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 50%;
   color: var(--muted);
-  font-size: 2rem;
+  font-size: 1.4rem;
   line-height: 1;
+  padding: 0;
   cursor: pointer;
-  transition: color .2s ease;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .1s ease;
 }
 
 .modal-close:hover {
-  color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.modal-close:active {
+  transform: scale(.88);
 }
 
 .modal-title {
