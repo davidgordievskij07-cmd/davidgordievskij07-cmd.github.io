@@ -562,7 +562,8 @@ section {
   width: 100%;
   max-width: 1020px;
   max-height: 95vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   padding: 1.5rem;
   position: relative;
   transform: translateY(18px) scale(.98);
@@ -577,8 +578,9 @@ section {
   position: absolute;
   top: .8rem;
   right: .8rem;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -586,11 +588,11 @@ section {
   border: 1px solid var(--border);
   border-radius: 50%;
   color: var(--muted);
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   line-height: 1;
   padding: 0;
   cursor: pointer;
-  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .28s ease, box-shadow .28s ease;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
 
 .modal-close:hover {
@@ -599,33 +601,28 @@ section {
   border-color: #ffffff;
 }
 
-.modal-close-icon {
-  display: block;
-  transition: transform .28s ease, color .28s ease;
-}
-
-.modal-close.closing {
-  background: #ffffff;
-  border-color: #ffffff;
-  transform: scale(.7);
-  box-shadow: 0 0 30px 10px rgba(255, 255, 255, .7);
-}
-
-.modal-close.closing .modal-close-icon {
-  color: #000000;
-  transform: rotate(45deg);
-}
-
 .modal-title {
   font-size: 1.7rem;
   letter-spacing: .08em;
   margin-bottom: 1.6rem;
+  flex-shrink: 0;
+  padding-right: 3.2rem;
 }
 
 .modal-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 1.2rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+}
+
+.modal-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .fav-card {

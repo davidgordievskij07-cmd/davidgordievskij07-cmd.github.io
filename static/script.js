@@ -207,7 +207,6 @@ function setupModal() {
   const title = overlay.querySelector(".modal-title");
   const grid = overlay.querySelector(".modal-grid");
   const close = overlay.querySelector(".modal-close");
-  let closing = false;
 
   function open(type) {
     const data = favorites[type];
@@ -216,17 +215,17 @@ function setupModal() {
     data.items.forEach(function (item) {
       grid.appendChild(buildFavCard(item));
     });
-    closing = false;
-    close.classList.remove("closing");
     overlay.hidden = false;
     requestAnimationFrame(function () {
       overlay.classList.add("open");
     });
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
   }
 
   function closeModal() {
     overlay.classList.remove("open");
+    document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
     setTimeout(function () {
       overlay.hidden = true;
@@ -239,16 +238,7 @@ function setupModal() {
     });
   });
 
-  close.addEventListener("click", function () {
-    if (closing) return;
-    closing = true;
-    close.classList.add("closing");
-    setTimeout(function () {
-      close.classList.remove("closing");
-      closing = false;
-      closeModal();
-    }, 300);
-  });
+  close.addEventListener("click", closeModal);
   overlay.addEventListener("click", function (e) {
     if (e.target === overlay) {
       closeModal();
