@@ -594,9 +594,9 @@ section {
 }
 
 .modal-close:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
 }
 
 .modal-close-icon {
