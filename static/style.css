@@ -590,12 +590,13 @@ section {
   line-height: 1;
   padding: 0;
   cursor: pointer;
-  transition: background .28s ease, border-color .28s ease, transform .28s ease, box-shadow .28s ease;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .28s ease, box-shadow .28s ease;
 }
 
 .modal-close:hover {
-  border-color: #b8b8b8;
-  color: #e0e0e0;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
 }
 
 .modal-close-icon {
