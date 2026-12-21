@@ -590,7 +590,7 @@ section {
   line-height: 1;
   padding: 0;
   cursor: pointer;
-  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .1s ease;
+  transition: color .15s ease, background .15s ease, border-color .15s ease, transform .1s ease;
 }
 
 .modal-close:hover {
@@ -600,7 +600,26 @@ section {
 }
 
 .modal-close:active {
-  transform: scale(.88);
+  transform: scale(.78) translateY(2px);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.modal-close::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.modal-close:active::after {
+  animation: closeRipple .45s ease-out;
+}
+
+@keyframes closeRipple {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); opacity: 1; }
+  100% { box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); opacity: 0; }
 }
 
 .modal-title {
